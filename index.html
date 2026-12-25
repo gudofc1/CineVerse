@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CineVerse & Galera AI</title>
+<meta name="claude:search" content="Criador de histórias com IA em português. Monte o elenco com fotos e vozes, gere a história e o storyboard, duble as cenas e exporte um vídeo.">
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Google Fonts para os 5 temas dinâmicos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;900&family=Outfit:wght@600;700;800&family=Playfair+Display:wght@700;800&family=Russo+One&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+    <style>
+        /* Variáveis CSS dinâmicas por tema */
+        :root, [data-theme="scifi"] {
+            --bg-main: #050814;
+            --bg-card: rgba(11, 18, 38, 0.88);
+            --bg-input: rgba(5, 9, 22, 0.94);
+            --accent-1: #00f0ff;
+            --accent-2: #ff007a;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: rgba(0, 240, 255, 0.34);
+            --glow-1: rgba(0, 240, 255, 0.22);
+            --glow-2: rgba(255, 0, 122, 0.18);
+            --font-title: 'Orbitron', sans-serif;
+            --radius: 14px;
+            --btn-text: #06101d;
+        }
+
+        [data-theme="fantasy"] {
+            --bg-main: #120d0a;
+            --bg-card: rgba(28, 20, 14, 0.92);
+            --bg-input: rgba(16, 11, 7, 0.95);
+            --accent-1: #d4af37;
+            --accent-2: #f59e0b;
+            --text-main: #fef3c7;
+            --text-muted: #c2a87d;
+            --border-color: rgba(212, 175, 55, 0.42);
+            --glow-1: rgba(212, 175, 55, 0.18);
+            --glow-2: rgba(245, 158, 11, 0.14);
+            --font-title: 'Cinzel', serif;
+            --radius: 16px;
+            --btn-text: #1a1105;
+        }
+
+        [data-theme="horror"] {
+            --bg-main: #090405;
+            --bg-card: rgba(22, 10, 12, 0.94);
+            --bg-input: rgba(12, 5, 6, 0.96);
+            --accent-1: #ef4444;
+            --accent-2: #991b1b;
+            --text-main: #f8eaea;
+            --text-muted: #b08d8d;
+            --border-color: rgba(239, 68, 68, 0.42);
+            --glow-1: rgba(220, 38, 38, 0.22);
+            --glow-2: rgba(127, 29, 29, 0.24);
+            --font-title: 'Playfair Display', serif;
+            --radius: 10px;
+            --btn-text: #ffffff;
+        }
+
+        [data-theme="action"] {
+            --bg-main: #0e1525;
+            --bg-card: rgba(22, 31, 54, 0.92);
+            --bg-input: rgba(12, 17, 31, 0.95);
+            --accent-1: #f97316;
+            --accent-2: #eab308;
+            --text-main: #fff7ed;
+            --text-muted: #cbd5e1;
+            --border-color: rgba(249, 115, 22, 0.44);
+            --glow-1: rgba(249, 115, 22, 0.22);
+            --glow-2: rgba(234, 179, 8, 0.16);
+            --font-title: 'Russo One', sans-serif;
+            --radius: 12px;
+            --btn-text: #120902;
+        }
+
+        [data-theme="comedy"] {
+            --bg-main: #10192b;
+            --bg-card: rgba(24, 36, 58, 0.92);
+            --bg-input: rgba(13, 20, 36, 0.94);
+            --accent-1: #2dd4bf;
+            --accent-2: #fb7185;
+            --text-main: #f8fafc;
+            --text-muted: #a5b4fc;
+            --border-color: rgba(45, 212, 191, 0.4);
+            --glow-1: rgba(45, 212, 191, 0.2);
+            --glow-2: rgba(251, 113, 133, 0.2);
+            --font-title: 'Outfit', sans-serif;
+            --radius: 20px;
+            --btn-text: #061b18;
+        }
+
+        * { box-sizing: border-box; }
+:root{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.3s ease;
+        }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(110px);
+            pointer-events: none;
+            z-index: 0;
+            transition: background 0.5s ease;
+        }
+        .orb-1 {
+            top: -120px;
+            left: -100px;
+            width: 440px;
+            height: 440px;
+            background: radial-gradient(circle, var(--glow-1), transparent 70%);
+        }
+        .orb-2 {
+            bottom: -140px;
+            right: -100px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--glow-2), transparent 70%);
+        }
+
+        .font-theme { font-family: var(--font-title); }
+
+        .theme-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            backdrop-filter: blur(14px);
+            transition: all 0.3s ease;
+        }
+
+        .theme-input {
+            background: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: var(--text-main);
+            border-radius: calc(var(--radius) * 0.7);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .theme-input:focus {
+            outline: none;
+            border-color: var(--accent-1);
+            box-shadow: 0 0 0 3px var(--glow-1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: var(--btn-text);
+            font-weight: 800;
+            border-radius: calc(var(--radius) * 0.8);
+            box-shadow: 0 8px 24px -6px var(--glow-1);
+            transition: transform 0.2s, filter 0.2s;
+        }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+        .btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: calc(var(--radius) * 0.7);
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--accent-1);
+        }
+
+        .accent-text {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-tab {
+            border-radius: calc(var(--radius) * 0.8);
+            border: 1px solid transparent;
+            transition: all 0.25s ease;
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            color: var(--btn-text);
+            font-weight: 800;
+            box-shadow: 0 6px 20px -6px var(--glow-1);
+        }
+        .nav-tab:not(.active):hover {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: var(--border-color);
+        }
+
+        /* Card de Estilo de Arte */
+        .art-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .art-card:hover {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: var(--accent-1);
+        }
+        .art-card.active {
+            background: linear-gradient(135deg, var(--glow-1), var(--glow-2));
+            border-color: var(--accent-1);
+            box-shadow: 0 0 0 2px var(--glow-1);
+        }
+
+        .cinema-screen {
+            background: radial-gradient(circle at center, rgba(255,255,255,0.06) 0%, #03050a 78%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.8);
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-slide { animation: fadeSlide 0.35s ease; }
+
+        @keyframes recPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .rec-dot { animation: recPulse 1s infinite; }
+
+        audio {
+            height: 36px;
+            width: 100%;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body data-theme="scifi" class="antialiased">
+
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+        <!-- 1. CABEÇALHO E NAVEGAÇÃO -->
+        <header class="theme-card p-4 sm:p-6 mb-6 space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Logo & Título -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-lg"
+                         style="background: linear-gradient(135deg, var(--accent-1), var(--accent-2));">
+                        <i data-lucide="clapperboard" class="w-6 h-6" style="color: var(--btn-text);"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-theme text-2xl sm:text-3xl font-black tracking-tight accent-text leading-tight">
+                            CineVerse & Galera AI
+                        </h1>
+                        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+                            Monte o elenco com fotos e vozes, escolha o estilo de arte e transforme sua história em storyboard narrado.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Controles do topo direito: API Key + Temas -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider mr-0.5" style="color: var(--text-muted);">Tema:</span>
+                        <button data-theme-btn="scifi" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>Sci-Fi
+                        </button>
+                        <button data-theme-btn="fantasy" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Fantasia
+                        </button>
+                        <button data-theme-btn="horror" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>Terror
+                        </button>
+                        <button data-theme-btn="action" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>Ação/Caos
+                        </button>
+                        <button data-theme-btn="comedy" class="theme-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-white/15 bg-white/5 hover:bg-white/10 cursor-pointer flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>Comédia
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Abas Principais sempre visíveis -->
+            <nav class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 border-t border-white/10">
+                <button data-tab="cast" class="nav-tab active px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>1. Elenco & Vozes</span>
+                </button>
+                <button data-tab="story" class="nav-tab px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>2. Criar História</span>
+                </button>
+                <button data-tab="studio" class="nav-tab px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer">
+                    <i data-lucide="video" class="w-4 h-4"></i>
+                    <span>3. Estúdio de Vídeo & Dublagem</span>
+                </button>
+            </nav>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- ABA 1: ELENCO & VOZES                                      -->
+        <!-- ========================================================= -->
+        <section id="tab-cast" class="space-y-6 animate-fade-slide">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="font-theme text-xl sm:text-2xl font-bold">Elenco & Vozes</h2>
+                    <p class="text-sm" style="color: var(--text-muted);">
+                        Envie fotos reais (salvas com proteção de limite de espaço), defina papel/arquétipo e grave uma amostra de voz.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="addMemberBtn" class="btn-secondary px-4 py-2.5 text-sm font-bold flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Adicionar Integrante</span>
+                    </button>
+                    <button id="goToStoryFromCastBtn" class="btn-primary px-5 py-2.5 text-sm flex items-center gap-2 cursor-pointer">
+                        <span>Avançar para História</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="castGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Cards do elenco via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ABA 2: CRIAR HISTÓRIA                                      -->
+        <!-- ========================================================= -->
+        <section id="tab-story" class="hidden space-y-6 animate-fade-slide">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Painel de Configuração da História -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="theme-card p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-theme text-lg font-bold flex items-center gap-2">
+                                <i data-lucide="wand-2" class="w-5 h-5" style="color: var(--accent-1);"></i>
+                                <span>Modo da História</span>
+                            </h2>
+                            <button id="openHistoryBtn" class="btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                                <span>Histórico (<span id="historyCount">0</span>)</span>
+                            </button>
+                        </div>
+
+                        <!-- Dois sub-modos -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button id="modeAdventureBtn" class="nav-tab active px-3 py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="compass" class="w-4 h-4"></i>
+                                <span>Galera na Aventura</span>
+                            </button>
+                            <button id="modeWhatIfBtn" class="nav-tab px-3 py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i data-lucide="film" class="w-4 h-4"></i>
+                                <span>E Se... Filme/Série</span>
+                            </button>
+                        </div>
+
+                        <!-- Campos exclusivos E Se... -->
+                        <div id="whatIfFields" class="hidden p-3.5 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">
+                                    Filme ou Série
+                                </label>
+                                <input id="movieInput" type="text" placeholder="Ex: Interestelar, Harry Potter, Stranger Things..."
+                                       class="theme-input w-full px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">
+                                    Ponto de Virada
+                                </label>
+                                <input id="turningPointInput" type="text" placeholder="Ex: Quando vocês assumem o comando da nave"
+                                       class="theme-input w-full px-3 py-2 text-sm">
+                            </div>
+                        </div>
+
+                        <!-- NOVO: Seletor Visual de Estilo de Arte -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-bold uppercase tracking-wider" style="color: var(--accent-1);">
+                                    Estilo de Arte Predefinido
+                                </label>
+                                <span id="selectedArtLabel" class="text-[11px] font-semibold opacity-80"></span>
+                            </div>
+                            <div id="artStyleGridStory" class="grid grid-cols-2 gap-2">
+                                <!-- Cards clicáveis de Estilo de Arte via JS -->
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">
+                                Premissa / Detalhe Extra (Opcional)
+                            </label>
+                            <textarea id="premiseInput" rows="2" placeholder="Ex: Tudo começa quando encontramos um portal misterioso..."
+                                      class="theme-input w-full px-3 py-2 text-sm resize-none"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">Tom</label>
+                                <select id="toneSelect" class="theme-input w-full px-3 py-2 text-sm cursor-pointer">
+                                    <option value="Engraçado e caótico">Engraçado e caótico</option>
+                                    <option value="Épico e cinematográfico">Épico e cinematográfico</option>
+                                    <option value="Sério e tenso">Sério e tenso</option>
+                                    <option value="Dramático e emocionante">Dramático e emocionante</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider mb-1" style="color: var(--text-muted);">Tamanho</label>
+                                <select id="lengthSelect" class="theme-input w-full px-3 py-2 text-sm cursor-pointer">
+                                    <option value="curta (250-350 palavras)">Curta</option>
+                                    <option value="média (450-600 palavras)" selected>Média</option>
+                                    <option value="longa e detalhada (700-950 palavras)">Longa</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button id="generateStoryBtn" class="btn-primary w-full py-3.5 text-base flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            <span>Gerar História</span>
+                        </button>
+                    </div>
+
+                    <!-- Mini resumo do elenco ativo -->
+                    <div class="theme-card p-4">
+                        <div class="text-xs font-bold uppercase tracking-wider mb-2.5" style="color: var(--text-muted);">
+                            Elenco ativo na história
+                        </div>
+                        <div id="storyCastSummary" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- Painel de Leitura da História -->
+                <div class="lg:col-span-7 space-y-4">
+
+                    <!-- Banner de Erro Detalhado da História -->
+                    <div id="storyErrorBanner" class="hidden rounded-xl border border-red-500/60 bg-red-950/75 p-4 text-red-100 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2 font-bold text-sm text-red-300">
+                                <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                                <span id="storyErrorTitle">Erro ao gerar história</span>
+                            </div>
+                            <button id="dismissStoryErrorBtn" class="text-red-300 hover:text-white cursor-pointer">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <p id="storyErrorDetail" class="text-xs leading-relaxed text-red-100/90"></p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <button id="retryStoryBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+                                Tentar novamente
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="theme-card p-6 sm:p-8 min-h-[520px] flex flex-col">
+                        <!-- Estado Vazio -->
+                        <div id="storyEmptyState" class="flex-1 flex flex-col items-center justify-center text-center py-12">
+                            <div class="w-16 h-16 rounded-2xl flex items-center justify-center mb-4 border border-white/10"
+                                 style="background: linear-gradient(135deg, var(--glow-1), var(--glow-2));">
+                                <i data-lucide="book-open" class="w-8 h-8" style="color: var(--accent-1);"></i>
+                            </div>
+                            <h3 class="font-theme text-xl font-bold mb-2">Nenhuma história gerada ainda</h3>
+                            <p class="text-sm max-w-md" style="color: var(--text-muted);">
+                                Escolha o modo, o <strong>Estilo de Arte</strong> e clique em <strong>Gerar História</strong> para começar.
+                            </p>
+                        </div>
+
+                        <!-- Estado Loading -->
+                        <div id="storyLoadingState" class="hidden flex-1 flex flex-col items-center justify-center text-center py-14">
+                            <div class="w-14 h-14 rounded-full border-4 border-white/10 border-t-[var(--accent-1)] animate-spin mb-5"></div>
+                            <h3 id="storyLoadingText" class="font-theme text-lg font-bold mb-1">Escrevendo o roteiro da galera...</h3>
+                            <p class="text-xs" style="color: var(--text-muted);">A IA está conectando personalidades, tema e estilo de arte.</p>
+                        </div>
+
+                        <!-- Resultado -->
+                        <div id="storyResult" class="hidden flex-1 flex flex-col space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="storyBadge" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full"
+                                          style="background: var(--glow-1); color: var(--accent-1); border: 1px solid var(--border-color);">
+                                        Tema • Modo
+                                    </span>
+                                    <span id="storyArtBadge" class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 border border-white/15">
+                                        Estilo de Arte
+                                    </span>
+                                </div>
+                                <button id="copyStoryBtn" class="btn-secondary px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                    <span>Copiar</span>
+                                </button>
+                            </div>
+
+                            <h2 id="storyTitle" class="font-theme text-2xl sm:text-3xl font-black accent-text leading-tight"></h2>
+
+                            <div id="storyText" class="space-y-4 text-[15px] leading-relaxed text-slate-100/95"></div>
+
+                            <!-- Botão Destacado para Enviar ao Estúdio -->
+                            <div class="pt-4 border-t border-white/10">
+                                <button id="transformToVideoBtn" class="btn-primary w-full py-4 px-5 text-base flex items-center justify-center gap-2.5 cursor-pointer">
+                                    <i data-lucide="video" class="w-5 h-5"></i>
+                                    <span>Enviar para Estúdio de Vídeo & Dublagem</span>
+                                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+
+                            <!-- Continuação Interativa -->
+                            <div class="pt-4 border-t border-white/10 space-y-3">
+                                <h3 class="font-theme text-sm font-bold uppercase tracking-wider" style="color: var(--accent-1);">
+                                    Continuação Rápida
+                                </h3>
+                                <div id="quickChoices" class="grid grid-cols-1 gap-2"></div>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input id="customContinueInput" type="text" placeholder="Ou escreva o que a galera faz agora..."
+                                           class="theme-input flex-1 px-3.5 py-2.5 text-sm">
+                                    <button id="customContinueBtn" class="btn-secondary px-4 py-2.5 text-sm font-bold whitespace-nowrap cursor-pointer">
+                                        Continuar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ABA 3: ESTÚDIO DE VÍDEO & DUBLAGEM (BLINDADO)              -->
+        <!-- ========================================================= -->
+        <section id="tab-studio" class="hidden space-y-6 animate-fade-slide">
+
+            <!-- Barra Superior do Estúdio + Seletor de Estilo de Arte -->
+            <div class="theme-card p-5 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <h2 class="font-theme text-xl font-bold flex items-center gap-2">
+                            <i data-lucide="clapperboard" class="w-5 h-5" style="color: var(--accent-1);"></i>
+                            <span>Estúdio de Vídeo & Dublagem</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm" style="color: var(--text-muted);">
+                            Transforme a história em storyboard cena a cena com prompts prontos para Veo, Runway ou Kling.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="generateStoryboardBtn" class="btn-primary px-5 py-3 text-sm flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="film" class="w-4 h-4"></i>
+                            <span>Gerar Roteiro em Cenas (Storyboard)</span>
+                        </button>
+                        <button id="generateLocalStoryboardBtn" class="btn-secondary px-4 py-3 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i data-lucide="sparkles" class="w-4 h-4" style="color: var(--accent-1);"></i>
+                            <span>Gerar Storyboard Local de Exemplo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Trocar Estilo de Arte direto no Estúdio -->
+                <div class="pt-3 border-t border-white/10 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-1);">
+                            Estilo de Arte do Vídeo
+                        </span>
+                        <span id="studioArtLabel" class="text-xs font-semibold opacity-85"></span>
+                    </div>
+                    <div id="artStyleGridStudio" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+                </div>
+
+                <!-- Elenco resumido com status de voz -->
+                <div id="studioCastSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2"></div>
+            </div>
+
+            <!-- Banner de Erro Blindado do Estúdio -->
+            <div id="studioErrorBanner" class="hidden rounded-xl border border-red-500/60 bg-red-950/75 p-4 text-red-100 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2 font-bold text-sm text-red-300">
+                        <i data-lucide="alert-octagon" class="w-4 h-4 shrink-0"></i>
+                        <span id="studioErrorTitle">Erro ao gerar storyboard</span>
+                    </div>
+                    <button id="dismissStudioErrorBtn" class="text-red-300 hover:text-white cursor-pointer">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <p id="studioErrorDetail" class="text-xs leading-relaxed text-red-100/90"></p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button id="retryStoryboardBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white cursor-pointer">
+                        Tentar novamente
+                    </button>
+                    <button id="fallbackLocalStoryboardBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/15 hover:bg-white/25 text-white cursor-pointer">
+                        Gerar Storyboard Local de Exemplo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Player de Prévia Animada -->
+            <div id="playerWrapper" class="hidden theme-card p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="font-theme text-lg font-bold flex items-center gap-2">
+                        <i data-lucide="play-circle" class="w-5 h-5" style="color: var(--accent-1);"></i>
+                        <span>Player de Prévia Animada</span>
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">
+                            <input id="narrationToggle" type="checkbox" checked class="accent-cyan-400">
+                            <span>Narração (Voz do Navegador)</span>
+                        </label>
+                        <button id="prevSceneBtn" class="btn-secondary px-3 py-2 text-xs font-bold flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="skip-back" class="w-4 h-4"></i>
+                            <span>Anterior</span>
+                        </button>
+                        <button id="playPausePreviewBtn" class="btn-primary px-4 py-2 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+                            <i id="playPauseIcon" data-lucide="play" class="w-4 h-4"></i>
+                            <span id="playPauseLabel">Play</span>
+                        </button>
+                        <button id="nextSceneBtn" class="btn-secondary px-3 py-2 text-xs font-bold flex items-center gap-1 cursor-pointer">
+                            <span>Próxima</span>
+                            <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tela estilo Cinema -->
+                <div class="cinema-screen relative overflow-hidden p-6 sm:p-10 min-h-[340px] flex flex-col items-center justify-center text-center gap-4">
+                    <div class="w-full flex flex-wrap items-center justify-between gap-2 absolute top-4 left-0 right-0 px-4">
+                        <span id="playerSceneTag" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-black/65 border border-white/15"
+                              style="color: var(--accent-1);">
+                            Cena 1
+                        </span>
+                        <span id="playerArtBadge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-black/65 border border-white/15 text-slate-200">
+                            Estilo de Arte
+                        </span>
+                    </div>
+
+                    <div id="playerAvatarBox" class="mt-6 w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 flex items-center justify-center bg-white/10 shadow-2xl font-theme text-2xl font-black"
+                         style="border-color: var(--accent-1);">
+                        NR
+                    </div>
+
+                    <div class="max-w-3xl space-y-2">
+                        <div class="flex flex-wrap items-center justify-center gap-2">
+                            <span id="playerSpeaker" class="font-theme text-lg sm:text-xl font-bold accent-text">Narrador</span>
+                            <span id="playerVoiceStatus" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15">
+                                Narração
+                            </span>
+                        </div>
+                        <div id="playerSceneTitle" class="text-xs uppercase tracking-widest font-bold opacity-75"></div>
+                        <p id="playerNarration" class="text-sm sm:text-base text-slate-300 leading-relaxed"></p>
+                        <p id="playerDialogue" class="text-base sm:text-xl font-semibold leading-relaxed text-white italic"></p>
+
+                        <!-- Prompt Visual + Copiar -->
+                        <div class="pt-3 mt-2 border-t border-white/10 flex flex-col sm:flex-row items-center justify-center gap-2 text-xs text-slate-300">
+                            <p id="playerVisualPrompt" class="opacity-80 line-clamp-2 max-w-xl text-left"></p>
+                            <button id="copyActivePromptBtn" class="btn-secondary px-3 py-1.5 text-xs font-bold whitespace-nowrap flex items-center gap-1 cursor-pointer shrink-0">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Copiar Prompt</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Progresso -->
+                    <div class="absolute bottom-0 left-0 right-0 h-1.5 bg-white/10">
+                        <div id="playerProgress" class="h-full transition-all duration-300"
+                             style="width: 0%; background: linear-gradient(90deg, var(--accent-1), var(--accent-2));"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="theme-card p-5 space-y-3">
+                <label class="block text-sm font-bold">Voz do narrador
+                <select id="voiceSelect" class="theme-input w-full px-3 py-2 mt-1"></select></label>
+                <div class="flex flex-wrap gap-2"><button id="testVoiceBtn" class="btn-secondary px-4 py-2 text-sm cursor-pointer">Ouvir amostra</button>
+                <button id="narrateBtn" class="btn-secondary px-4 py-2 text-sm cursor-pointer">Gerar narração das cenas</button></div>
+                <button id="exportBtn" class="btn-primary w-full py-3 cursor-pointer">Criar vídeo</button>
+                <p class="text-xs">O vídeo usa as fotos, as amostras de voz (na abertura) e as suas dublagens. Gere a narração antes; sua dublagem substitui o narrador na cena. Deixe a aba aberta enquanto grava.</p>
+                <video id="outVideo" controls playsinline class="hidden w-full rounded-xl"></video>
+                <button id="saveVideoBtn" class="hidden btn-secondary px-4 py-2 text-sm cursor-pointer">Baixar vídeo</button>
+            </div>
+
+            <!-- Loading do Estúdio -->
+            <div id="studioLoading" class="hidden theme-card p-12 text-center">
+                <div class="w-14 h-14 mx-auto rounded-full border-4 border-white/10 border-t-[var(--accent-1)] animate-spin mb-4"></div>
+                <h3 class="font-theme text-lg font-bold mb-1">Dividindo a história em cenas cinematográficas...</h3>
+                <p class="text-xs" style="color: var(--text-muted);">Criando narração, diálogos e prompts visuais no estilo escolhido.</p>
+            </div>
+
+            <!-- Empty State do Estúdio -->
+            <div id="studioEmpty" class="theme-card p-10 text-center space-y-3">
+                <i data-lucide="clapperboard" class="w-10 h-10 mx-auto opacity-60" style="color: var(--accent-1);"></i>
+                <h3 class="font-theme text-lg font-bold">Pronto para dirigir sua história?</h3>
+                <p class="text-sm max-w-xl mx-auto" style="color: var(--text-muted);">
+                    Clique em <strong>Gerar Roteiro em Cenas (Storyboard)</strong> para usar a IA ou clique em <strong>Gerar Storyboard Local de Exemplo</strong> para testar o player imediatamente.
+                </p>
+            </div>
+
+            <!-- Lista de Cenas -->
+            <div id="scenesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+            <div class="text-center text-xs px-4 py-3 rounded-xl bg-white/5 border border-white/10" style="color: var(--text-muted);">
+                Os prompts visuais gerados são otimizados para ferramentas de vídeo (<strong>Veo, Runway, Kling</strong>) e as vozes gravadas ficam prontas para referência ou clonagem em APIs externas.
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal: Histórico -->
+    <div id="historyModal" class="fixed inset-0 z-50 hidden">
+        <div id="historyBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-full max-w-md theme-card rounded-none sm:rounded-l-2xl p-6 flex flex-col">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+                <h3 class="font-theme text-lg font-bold flex items-center gap-2">
+                    <i data-lucide="history" class="w-5 h-5" style="color: var(--accent-1);"></i>
+                    <span>Histórias Salvas</span>
+                </h3>
+                <button id="closeHistoryBtn" class="p-2 rounded-lg hover:bg-white/10 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="historyList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+            <div class="pt-4 mt-4 border-t border-white/10 flex justify-between items-center">
+                <span class="text-xs" style="color: var(--text-muted);">Salvo no navegador</span>
+                <button id="clearHistoryBtn" class="text-xs font-bold text-red-400 hover:text-red-300 cursor-pointer">Limpar tudo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Feedback -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl text-sm font-semibold shadow-2xl border border-white/20 flex items-center gap-2"
+         style="background: var(--bg-card); color: var(--text-main); backdrop-filter: blur(12px);">
+        <i data-lucide="info" class="w-4 h-4 shrink-0" style="color: var(--accent-1);"></i>
+        <span id="toastText"></span>
+    </div>
+
+    <script>
+        // ===========================
+        // CONSTANTES E CONFIGURAÇÃO
+        // ===========================
+        const ENV_DEFAULT_API_KEY = ""; // Ambiente padrão quando disponível
+        const MODEL_NAME = "gemini-3-flash-preview";
+
+        const STORAGE_KEYS = {
+            apiKey: 'cineverse_api_key_v3',
+            history: 'cineverse_history_v3',
+            cast: 'cineverse_cast_v3',
+            theme: 'cineverse_theme_v3',
+            artStyle: 'cineverse_art_style_v3'
+        };
+
+        const THEME_LABELS = {
+            scifi: 'Sci-Fi',
+            fantasy: 'Fantasia',
+            horror: 'Terror',
+            action: 'Ação/Caos',
+            comedy: 'Comédia'
+        };
+
+        // 8 Estilos de Arte Predefinidos
+        const ART_STYLES = [
+            {
+                id: 'live-action',
+                name: 'Cinema Live-Action',
+                icon: 'clapperboard',
+                desc: 'Fotografia realista, lente anamórfica e luz dramática.',
+                promptTag: 'Photorealistic live-action cinema, 35mm anamorphic lens, dramatic cinematic lighting, shallow depth of field, ultra-detailed skin and textures'
+            },
+            {
+                id: 'anime',
+                name: 'Anime / Mangá',
+                icon: 'sparkles',
+                desc: 'Traços expressivos, cel-shading vibrante e ação dinâmica.',
+                promptTag: 'High-budget Japanese anime style, vibrant cel shading, expressive eyes, dynamic speed lines, dramatic atmospheric lighting'
+            },
+            {
+                id: 'hq',
+                name: 'Quadrinhos (HQ)',
+                icon: 'book-open',
+                desc: 'Arte-final marcada, hachuras e cores de comic book.',
+                promptTag: 'Bold graphic novel comic book illustration, heavy ink outlines, halftone shading, dramatic superhero framing, vibrant colors'
+            },
+            {
+                id: 'pixar-3d',
+                name: 'Animação 3D (Pixar)',
+                icon: 'smile',
+                desc: 'Renderização 3D fofa, iluminação quente e expressiva.',
+                promptTag: 'Pixar-style 3D animated feature film, subsurface scattering, expressive stylized characters, warm cinematic global illumination'
+            },
+            {
+                id: 'cyberpunk-neon',
+                name: 'Cyberpunk 3D Neon',
+                icon: 'cpu',
+                desc: 'Chuva, reflexos neon ciano/magenta e futuro distópico.',
+                promptTag: 'Unreal Engine 5 cyberpunk 3D render, rain-soaked neon streets, cyan and magenta holographic glow, volumetric fog, futuristic outfits'
+            },
+            {
+                id: 'pixel-art',
+                name: 'Pixel Art Retrô',
+                icon: 'gamepad-2',
+                desc: 'Visual 16-bit nostálgico estilo RPG clássico.',
+                promptTag: 'Detailed 16-bit retro pixel art style, crisp pixels, rich indie RPG color palette, dynamic lighting sprites, nostalgic game aesthetic'
+            },
+            {
+                id: 'oil-painting',
+                name: 'Pintura Épica a Óleo',
+                icon: 'palette',
+                desc: 'Pinceladas ricas, claro-escuro e atmosfera clássica.',
+                promptTag: 'Epic classical oil painting on canvas, rich visible brushstrokes, chiaroscuro lighting, museum-grade fantasy illustration'
+            },
+            {
+                id: 'stop-motion',
+                name: 'Stop-Motion / Massinha',
+                icon: 'box',
+                desc: 'Textura artesanal de argila, miniatura e luz de estúdio.',
+                promptTag: 'Handcrafted claymation stop-motion animation, tactile fingerprint textures, miniature practical sets, cozy studio depth of field'
+            }
+        ];
+
+        // ===========================
+        // ESTADO GLOBAL SEGURO
+        // ===========================
+        const state = {
+            theme: 'scifi',
+            activeTab: 'cast',
+            storyMode: 'adventure', // 'adventure' | 'whatif'
+            artStyleId: 'live-action',
+            members: [
+                {
+                    id: 1,
+                    name: 'Você',
+                    role: 'O Estrategista',
+                    trait: 'Criativo, calmo sob pressão e sempre tenta manter o plano nos trilhos',
+                    photoUrl: null,
+                    audioUrl: null,
+                    isRecording: false
+                },
+                {
+                    id: 2,
+                    name: 'Amigo',
+                    role: 'O Improvisador',
+                    trait: 'Corajoso, engraçado e inexplicavelmente azarado nas horas decisivas',
+                    photoUrl: null,
+                    audioUrl: null,
+                    isRecording: false
+                }
+            ],
+            currentStory: null,
+            history: [],
+            scenes: [],
+            currentSceneIndex: 0,
+            isPlaying: false,
+            previewTimer: null
+        };
+
+        const activeRecorders = {};
+
+        // ===========================
+        // UTILITÁRIOS SEGUROS
+        // ===========================
+        function safeIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {
+                // Ignora falhas de ícone para não quebrar a UI
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getInitials(name) {
+            const clean = String(name || 'NR').trim();
+            if (!clean) return 'NR';
+            const parts = clean.split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return clean.slice(0, 2).toUpperCase();
+        }
+
+        function getArtStyle(id) {
+            return ART_STYLES.find(a => a.id === id) || ART_STYLES[0];
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const text = document.getElementById('toastText');
+            if (!toast || !text) return;
+            text.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
+        }
+
+        function safeStorageGet(key, fallback = null) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw === null ? fallback : raw;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function safeStorageSet(key, value) {
+            try {
+                localStorage.setItem(key, value);
+                return true;
+            } catch (e) {
+                if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+                    showToast('Espaço local cheio. Remova fotos grandes ou histórias antigas.');
+                }
+                return false;
+            }
+        }
+
+        function copyTextSafe(text, successMsg = 'Copiado!') {
+            const value = String(text || '');
+            if (!value) return;
+            const ta = document.createElement('textarea');
+            ta.value = value;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('Não foi possível copiar automaticamente.');
+            } finally {
+                document.body.removeChild(ta);
+            }
+        }
+
+        // ===========================
+        // API KEY (MODAL + STATUS)
+        // ===========================
+        // ===========================
+        // TEMAS E ABAS
+        // ===========================
+        function setTheme(theme) {
+            if (!THEME_LABELS[theme]) theme = 'scifi';
+            state.theme = theme;
+            document.body.setAttribute('data-theme', theme);
+            safeStorageSet(STORAGE_KEYS.theme, theme);
+
+            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+                const active = btn.dataset.themeBtn === theme;
+                btn.style.borderColor = active ? 'var(--accent-1)' : '';
+                btn.style.boxShadow = active ? '0 0 14px -4px var(--glow-1)' : '';
+            });
+        }
+
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            ['cast', 'story', 'studio'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (el) el.classList.toggle('hidden', t !== tabName);
+            });
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabName);
+            });
+
+            if (tabName === 'story') {
+                renderStoryCastSummary();
+                renderArtStyleSelectors();
+            }
+            if (tabName === 'studio') {
+                renderStudioCastSummary();
+                renderArtStyleSelectors();
+            }
+            safeIcons();
+        }
+
+        // ===========================
+        // SELETOR DE ESTILO DE ARTE
+        // ===========================
+        function setArtStyle(artId) {
+            const chosen = getArtStyle(artId);
+            const old = getArtStyle(state.artStyleId).promptTag;
+            if (state.scenes.length) { state.scenes.forEach(c => c.promptVisual = c.promptVisual.replace(old, chosen.promptTag)); setTimeout(renderScenes); }
+            state.artStyleId = chosen.id;
+            safeStorageSet(STORAGE_KEYS.artStyle, chosen.id);
+            renderArtStyleSelectors();
+
+            // Atualiza badge no player se já estiver aberto
+            const playerArtBadge = document.getElementById('playerArtBadge');
+            if (playerArtBadge) playerArtBadge.textContent = chosen.name;
+            const storyArtBadge = document.getElementById('storyArtBadge');
+            if (storyArtBadge && state.currentStory) {
+                state.currentStory.artStyleId = chosen.id;
+                storyArtBadge.textContent = chosen.name;
+            }
+        }
+
+        function renderArtStyleSelectors() {
+            const active = getArtStyle(state.artStyleId);
+            const selectedArtLabel = document.getElementById('selectedArtLabel');
+            const studioArtLabel = document.getElementById('studioArtLabel');
+            if (selectedArtLabel) selectedArtLabel.textContent = active.name;
+            if (studioArtLabel) studioArtLabel.textContent = `${active.name} — ${active.desc}`;
+
+            // Grid na Aba 2 (ícone + nome + descrição curta)
+            const storyGrid = document.getElementById('artStyleGridStory');
+            if (storyGrid) {
+                storyGrid.innerHTML = ART_STYLES.map(art => `
+                    <button type="button" data-select-art="${art.id}"
+                            class="art-card ${art.id === state.artStyleId ? 'active' : ''} p-2.5 text-left flex flex-col gap-1">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="${art.icon}" class="w-4 h-4 shrink-0" style="color: var(--accent-1);"></i>
+                            <span class="text-xs font-bold leading-tight">${escapeHtml(art.name)}</span>
+                        </div>
+                        <span class="text-[10px] leading-snug opacity-75">${escapeHtml(art.desc)}</span>
+                    </button>
+                `).join('');
+            }
+
+            // Grid compacto na Aba 3
+            const studioGrid = document.getElementById('artStyleGridStudio');
+            if (studioGrid) {
+                studioGrid.innerHTML = ART_STYLES.map(art => `
+                    <button type="button" data-select-art="${art.id}"
+                            class="art-card ${art.id === state.artStyleId ? 'active' : ''} p-2 text-center flex flex-col items-center gap-1"
+                            title="${escapeHtml(art.desc)}">
+                        <i data-lucide="${art.icon}" class="w-4 h-4" style="color: var(--accent-1);"></i>
+                        <span class="text-[10px] font-bold leading-tight">${escapeHtml(art.name)}</span>
+                    </button>
+                `).join('');
+            }
+
+            document.querySelectorAll('[data-select-art]').forEach(btn => {
+                btn.addEventListener('click', () => setArtStyle(btn.dataset.selectArt));
+            });
+            safeIcons();
+        }
+
+        // ===========================
+        // PERSISTÊNCIA DO ELENCO
+        // ===========================
+        function saveCast() {
+            // Não salva audioUrl (blob URL temporário) nem isRecording no localStorage
+            const serializable = state.members.map(m => ({
+                id: m.id,
+                name: m.name,
+                role: m.role,
+                trait: m.trait,
+                photoUrl: m.photoUrl,
+                audioUrl: m.audioUrl
+            }));
+            safeStorageSet(STORAGE_KEYS.cast, JSON.stringify(serializable));
+        }
+
+        function loadCast() {
+            try {
+                const raw = safeStorageGet(STORAGE_KEYS.cast, null);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    state.members = parsed.map(m => ({
+                        id: m.id || Date.now() + Math.random(),
+                        name: String(m.name || ''),
+                        role: String(m.role || ''),
+                        trait: String(m.trait || ''),
+                        photoUrl: m.photoUrl || null,
+                        audioUrl: m.audioUrl || null,
+                        isRecording: false
+                    }));
+                }
+            } catch (e) {
+                // Mantém elenco padrão
+            }
+        }
+
+        // ===========================
+        // ABA 1: ELENCO & VOZES
+        // ===========================
+        function renderCast() {
+            const grid = document.getElementById('castGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            state.members.forEach(member => {
+                const card = document.createElement('div');
+                card.className = 'theme-card p-5 space-y-4';
+
+                const avatarHtml = member.photoUrl
+                    ? `<img src="${member.photoUrl}" alt="${escapeHtml(member.name)}" class="w-full h-full object-cover">`
+                    : `<span class="font-theme text-lg font-black opacity-80">${escapeHtml(getInitials(member.name))}</span>`;
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-4">
+                        <!-- Avatar Circular + Upload -->
+                        <div class="shrink-0 flex flex-col items-center gap-2">
+                            <label class="w-20 h-20 rounded-full overflow-hidden border-2 cursor-pointer flex items-center justify-center bg-white/10 hover:brightness-110 transition"
+                                   style="border-color: var(--accent-1);" title="Enviar foto">
+                                ${avatarHtml}
+                                <input type="file" accept="image/*" class="hidden" data-upload-photo="${member.id}">
+                            </label>
+                            <div class="flex items-center gap-1">
+                                <label class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer whitespace-nowrap">
+                                    Foto
+                                    <input type="file" accept="image/*" class="hidden" data-upload-photo="${member.id}">
+                                </label>
+                                ${member.photoUrl ? `
+                                    <button type="button" data-remove-photo="${member.id}" class="p-1 rounded-lg text-red-400 hover:bg-red-500/15 cursor-pointer" title="Remover foto">
+                                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Nome, Papel/Arquétipo e Personalidade -->
+                        <div class="flex-1 min-w-0 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <input type="text" data-member-id="${member.id}" data-field="name"
+                                       value="${escapeHtml(member.name)}" placeholder="Nome do integrante"
+                                       class="theme-input flex-1 px-3 py-2 text-sm font-bold">
+                                <button type="button" data-remove-member="${member.id}" class="p-2 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/15 cursor-pointer" title="Remover integrante">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <input type="text" data-member-id="${member.id}" data-field="role"
+                                   value="${escapeHtml(member.role || '')}" placeholder="Papel / Arquétipo (ex: Estrategista, Rebelde, Gênio)"
+                                   class="theme-input w-full px-3 py-1.5 text-xs">
+                            <textarea rows="2" data-member-id="${member.id}" data-field="trait"
+                                      placeholder="Traços de personalidade..."
+                                      class="theme-input w-full px-3 py-2 text-xs resize-none">${escapeHtml(member.trait)}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Gravador de Voz -->
+                    <div class="pt-3 border-t border-white/10 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-muted);">
+                                <i data-lucide="mic" class="w-3.5 h-3.5" style="color: var(--accent-1);"></i>
+                                Amostra de Voz
+                            </span>
+                            ${member.isRecording
+                                ? `<span class="text-xs font-bold text-red-400 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500 rec-dot"></span>Gravando...</span>`
+                                : (member.audioUrl
+                                    ? `<span class="text-xs font-bold text-emerald-400">Voz gravada ✓</span>`
+                                    : `<span class="text-xs opacity-60">Sem amostra</span>`)}
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${!member.isRecording ? `
+                                <button type="button" data-record-start="${member.id}" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-red-600 hover:bg-red-500 text-white flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+                                    <span>${member.audioUrl ? 'Regravar' : 'Gravar Voz'}</span>
+                                </button>
+                            ` : `
+                                <button type="button" data-record-stop="${member.id}" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-100 hover:bg-white text-slate-900 flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                                    <span>Parar</span>
+                                </button>
+                            `}
+                            ${member.audioUrl && !member.isRecording ? `
+                                <button type="button" data-audio-delete="${member.id}" class="btn-secondary px-3 py-2 text-xs font-semibold text-red-300 hover:text-red-200 flex items-center gap-1.5 cursor-pointer">
+                                    <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                                    <span>Excluir amostra</span>
+                                </button>
+                            ` : ''}
+                        </div>
+
+                        ${member.audioUrl ? `<audio controls src="${member.audioUrl}"></audio>` : ''}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            bindCastEvents();
+            safeIcons();
+        }
+
+        function bindCastEvents() {
+            document.querySelectorAll('[data-member-id]').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const id = Number(e.target.dataset.memberId);
+                    const field = e.target.dataset.field;
+                    const member = state.members.find(m => m.id === id);
+                    if (member) {
+                        member[field] = e.target.value;
+                        saveCast();
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-upload-photo]').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const id = Number(e.target.dataset.uploadPhoto);
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const member = state.members.find(m => m.id === id);
+                        if (member) {
+                            const im = new Image();
+                            im.onload = () => { const k = Math.min(1, 640 / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); member.photoUrl = c.toDataURL('image/jpeg', .85); saveCast(); renderCast(); };
+                            im.onerror = () => showToast('Formato de imagem não suportado.');
+                            im.src = reader.result;
+                        }
+                    };
+                    reader.onerror = () => showToast('Erro ao ler o arquivo de imagem.');
+                    reader.readAsDataURL(file);
+                });
+            });
+
+            document.querySelectorAll('[data-remove-photo]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const member = state.members.find(m => m.id === Number(btn.dataset.removePhoto));
+                    if (member) {
+                        member.photoUrl = null;
+                        saveCast();
+                        renderCast();
+                        showToast('Foto removida.');
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-remove-member]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (state.members.length <= 1) {
+                        showToast('Mantenha pelo menos 1 integrante no elenco.');
+                        return;
+                    }
+                    const id = Number(btn.dataset.removeMember);
+                    stopVoiceRecording(id);
+                    state.members = state.members.filter(m => m.id !== id);
+                    saveCast();
+                    renderCast();
+                });
+            });
+
+            document.querySelectorAll('[data-record-start]').forEach(btn => {
+                btn.addEventListener('click', () => startVoiceRecording(Number(btn.dataset.recordStart)));
+            });
+            document.querySelectorAll('[data-record-stop]').forEach(btn => {
+                btn.addEventListener('click', () => stopVoiceRecording(Number(btn.dataset.recordStop)));
+            });
+            document.querySelectorAll('[data-audio-delete]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const member = state.members.find(m => m.id === Number(btn.dataset.audioDelete));
+                    if (member) {
+                        member.audioUrl = null;
+                        saveCast();
+                        renderCast();
+                        showToast('Amostra de voz excluída.');
+                    }
+                });
+            });
+        }
+
+        async function startVoiceRecording(memberId) {
+            const member = state.members.find(m => m.id === memberId);
+            if (!member) return;
+
+            if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
+                showToast('Seu navegador não suporta gravação de áudio (MediaRecorder).');
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const recorder = new MediaRecorder(stream);
+                const chunks = [];
+
+                recorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) chunks.push(e.data);
+                };
+
+                recorder.onstop = () => {
+                    try {
+                        const blob = new Blob(chunks, { type: 'audio/webm' });
+                        const r = new FileReader(); r.onload = () => { member.audioUrl = r.result; saveCast(); renderCast(); if (member.done) member.done(r.result); }; r.readAsDataURL(blob);
+                    } catch (err) {
+                        showToast('Não foi possível processar o áudio gravado.');
+                    } finally {
+                        member.isRecording = false;
+                        stream.getTracks().forEach(t => t.stop());
+                        delete activeRecorders[memberId];
+                        renderCast();
+                    }
+                };
+
+                activeRecorders[memberId] = recorder;
+                member.isRecording = true;
+                recorder.start();
+                renderCast();
+            } catch (err) {
+                member.isRecording = false;
+                renderCast();
+                showToast('Microfone bloqueado ou indisponível. Verifique as permissões do navegador.');
+            }
+        }
+
+        function stopVoiceRecording(memberId) {
+            const rec = activeRecorders[memberId];
+            if (rec && rec.state !== 'inactive') {
+                try { rec.stop(); } catch (e) {}
+            }
+        }
+
+        // ===========================
+        // PARSER DE JSON À PROVA DE FALHAS
+        // ===========================
+        function safeParseJsonFromText(rawText) {
+            if (!rawText || typeof rawText !== 'string') {
+                throw new Error('A IA retornou uma resposta vazia.');
+            }
+
+            // 1. Tenta parse direto
+            try { return JSON.parse(rawText.trim()); } catch (_) {}
+
+            // 2. Remove blocos markdown ```json ... ```
+            const cleaned = rawText
+                .replace(/```json\s*/gi, '')
+                .replace(/```\s*/g, '')
+                .trim();
+
+            try { return JSON.parse(cleaned); } catch (_) {}
+
+            // 3. Extrai o primeiro array [...] ou objeto {...} válido via regex
+            const arrayMatch = cleaned.match(/\[[\s\S]*\]/);
+            if (arrayMatch) {
+                try { return JSON.parse(arrayMatch[0]); } catch (_) {}
+            }
+
+            const objMatch = cleaned.match(/\{[\s\S]*\}/);
+            if (objMatch) {
+                try { return JSON.parse(objMatch[0]); } catch (_) {}
+            }
+
+            throw new Error('Não foi possível interpretar o formato JSON retornado pela IA.');
+        }
+
+        // ===========================
+        // CHAMADA GEMINI ROBUSTA
+        // ===========================
+        async function callAI({ prompt, systemInstruction, responseSchema, images = [] }) {
+            const sample = window.claude?.use ? await window.claude.use('sample') : null;
+            if (!sample) {
+                const parts = [{ text: `${systemInstruction}\n\n${prompt}\n\nResponda apenas com JSON neste formato: ${JSON.stringify(responseSchema)}` }];
+                for (const b of images) {
+                    const data = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.readAsDataURL(b); });
+                    parts.push({ inlineData: { mimeType: b.type, data } });
+                }
+                const r = await fetch('/api/ai', { method: 'POST', body: JSON.stringify({ parts }) });
+                if (!r.ok) throw new Error(r.status === 429 ? 'Limite gratuito atingido. Tente mais tarde.' : `A IA não respondeu (erro ${r.status}).`);
+                return safeParseJsonFromText((await r.json()).text);
+            }
+            const opts = { cache: false };
+            if (images.length && (await sample.limits()).images) opts.images = images;
+            try {
+                return await sample.json(`${systemInstruction}\n\n${prompt}\n\nResponda apenas com JSON neste formato: ${JSON.stringify(responseSchema)}`, opts);
+            } catch (e) {
+                throw new Error(e.code === 'rate_limited' ? 'Limite de uso atingido. Tente mais tarde.' : (e.message || 'A IA não respondeu.'));
+            }
+        }
+
+        // ===========================
+        // ABA 2: HISTÓRIA + ERROS
+        // ===========================
+        function showStoryError(title, detail) {
+            document.getElementById('storyErrorTitle').textContent = title;
+            document.getElementById('storyErrorDetail').textContent = detail;
+            document.getElementById('storyErrorBanner').classList.remove('hidden');
+            safeIcons();
+        }
+
+        function hideStoryError() {
+            document.getElementById('storyErrorBanner').classList.add('hidden');
+        }
+
+        function renderStoryCastSummary() {
+            const el = document.getElementById('storyCastSummary');
+            if (!el) return;
+            el.innerHTML = state.members.map(m => `
+                <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-white/5 border border-white/10">
+                    <div class="w-6 h-6 rounded-full overflow-hidden bg-white/10 flex items-center justify-center shrink-0 text-[10px] font-bold">
+                        ${m.photoUrl ? `<img src="${m.photoUrl}" class="w-full h-full object-cover">` : escapeHtml(getInitials(m.name))}
+                    </div>
+                    <span class="text-xs font-semibold">${escapeHtml(m.name || 'Sem nome')}</span>
+                </div>
+            `).join('');
+        }
+
+        function setStoryMode(mode) {
+            state.storyMode = mode;
+            document.getElementById('modeAdventureBtn').classList.toggle('active', mode === 'adventure');
+            document.getElementById('modeWhatIfBtn').classList.toggle('active', mode === 'whatif');
+            document.getElementById('whatIfFields').classList.toggle('hidden', mode !== 'whatif');
+        }
+
+        function loadHistory() {
+            try {
+                const raw = safeStorageGet(STORAGE_KEYS.history, '[]');
+                state.history = JSON.parse(raw) || [];
+            } catch {
+                state.history = [];
+            }
+            updateHistoryUI();
+        }
+
+        function saveHistory() {
+            safeStorageSet(STORAGE_KEYS.history, JSON.stringify(state.history.slice(0, 20)));
+            updateHistoryUI();
+        }
+
+        function updateHistoryUI() {
+            const count = document.getElementById('historyCount');
+            const list = document.getElementById('historyList');
+            if (count) count.textContent = state.history.length;
+            if (!list) return;
+
+            if (!state.history.length) {
+                list.innerHTML = `<div class="text-center py-8 text-sm" style="color: var(--text-muted);">Nenhuma história salva ainda.</div>`;
+                return;
+            }
+
+            list.innerHTML = state.history.map(item => `
+                <button type="button" data-load-story="${escapeHtml(item.id)}" class="w-full text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition cursor-pointer">
+                    <div class="text-[11px] font-bold uppercase tracking-wider mb-1" style="color: var(--accent-1);">${escapeHtml(item.badge)}</div>
+                    <div class="text-sm font-bold line-clamp-1">${escapeHtml(item.title)}</div>
+                    <div class="text-xs opacity-60">${escapeHtml(item.date || '')}</div>
+                </button>
+            `).join('');
+
+            list.querySelectorAll('[data-load-story]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const found = state.history.find(h => String(h.id) === btn.dataset.loadStory);
+                    if (found) {
+                        state.currentStory = found;
+                        clearScenes();
+                        if (found.theme) setTheme(found.theme);
+                        if (found.artStyleId) setArtStyle(found.artStyleId);
+                        renderStory(found);
+                        document.getElementById('historyModal').classList.add('hidden');
+                    }
+                });
+            });
+        }
+
+        function renderStory(story) {
+            document.getElementById('storyEmptyState').classList.add('hidden');
+            document.getElementById('storyLoadingState').classList.add('hidden');
+            document.getElementById('storyResult').classList.remove('hidden');
+
+            document.getElementById('storyBadge').textContent = story.badge || '';
+            document.getElementById('storyArtBadge').textContent = getArtStyle(story.artStyleId || state.artStyleId).name;
+            document.getElementById('storyTitle').textContent = story.title || 'Sem título';
+
+            const paragraphs = String(story.fullText || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
+            document.getElementById('storyText').innerHTML = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+
+            const choicesEl = document.getElementById('quickChoices');
+            const choices = Array.isArray(story.choices) ? story.choices : [];
+            choicesEl.innerHTML = choices.map((c, idx) => `
+                <button type="button" data-choice="${escapeHtml(c)}" class="text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[var(--accent-1)] transition flex items-start gap-2.5 cursor-pointer">
+                    <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0"
+                          style="background: var(--glow-1); color: var(--accent-1);">${idx + 1}</span>
+                    <span class="text-xs sm:text-sm font-medium">${escapeHtml(c)}</span>
+                </button>
+            `).join('');
+
+            choicesEl.querySelectorAll('[data-choice]').forEach(btn => {
+                btn.addEventListener('click', () => continueStory(btn.dataset.choice));
+            });
+            safeIcons();
+        }
+
+        async function generateStory() {
+            hideStoryError();
+            const validMembers = state.members.filter(m => m.name.trim());
+            if (!validMembers.length) {
+                showToast('Adicione pelo menos 1 integrante na aba 1.');
+                switchTab('cast');
+                return;
+            }
+
+            if (state.storyMode === 'whatif' && !document.getElementById('movieInput').value.trim()) {
+                showToast('Informe o nome do filme ou série.');
+                document.getElementById('movieInput').focus();
+                return;
+            }
+
+            const art = getArtStyle(state.artStyleId);
+            const elencoDesc = validMembers.map(m =>
+                `- ${m.name.trim()} (${m.role || 'Integrante'}): ${m.trait.trim() || 'personalidade marcante'}`
+            ).join('\n');
+
+            const themeLabel = THEME_LABELS[state.theme];
+            const tone = document.getElementById('toneSelect').value;
+            const length = document.getElementById('lengthSelect').value;
+            const premise = document.getElementById('premiseInput').value.trim();
+
+            let prompt = `Crie uma história em português do Brasil.\nTema: ${themeLabel}\nEstilo de Arte/Clima visual: ${art.name} (${art.desc})\nTom: ${tone}\nTamanho: ${length}\nElenco:\n${elencoDesc}\n`;
+            if (state.storyMode === 'whatif') {
+                const movie = document.getElementById('movieInput').value.trim();
+                const point = document.getElementById('turningPointInput').value.trim() || 'no momento decisivo';
+                prompt += `MODO E SE...: Reescreva a trama de "${movie}" assumindo que essa galera está no comando "${point}".\n`;
+            }
+            if (premise) prompt += `Premissa extra: ${premise}\n`;
+            prompt += `Retorne JSON com: "title", "story", "choices" (array com exatamente 3 opções curtas de continuação).`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    title: { type: "STRING" },
+                    story: { type: "STRING" },
+                    choices: { type: "ARRAY", items: { type: "STRING" } }
+                },
+                required: ["title", "story", "choices"]
+            };
+
+            const btn = document.getElementById('generateStoryBtn');
+            btn.disabled = true;
+            document.getElementById('storyEmptyState').classList.add('hidden');
+            document.getElementById('storyResult').classList.add('hidden');
+            document.getElementById('storyLoadingState').classList.remove('hidden');
+            document.getElementById('storyLoadingText').textContent = 'Escrevendo o roteiro da galera...';
+
+            try {
+                const res = await callAI({
+                    prompt,
+                    systemInstruction: "Você é um roteirista brasileiro criativo. Use fielmente os papéis e personalidades do elenco e crie cenas memoráveis.",
+                    responseSchema: schema
+                });
+
+                const badge = state.storyMode === 'whatif'
+                    ? `${themeLabel} • E Se: ${document.getElementById('movieInput').value.trim()}`
+                    : `${themeLabel} • Galera na Aventura`;
+
+                const storyObj = {
+                    id: Date.now().toString(),
+                    title: res.title || 'Aventura da Galera',
+                    fullText: res.story || '',
+                    choices: Array.isArray(res.choices) ? res.choices.slice(0, 3) : [],
+                    badge,
+                    theme: state.theme,
+                    artStyleId: state.artStyleId,
+                    date: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+                };
+
+                state.currentStory = storyObj;
+                clearScenes();
+                state.history.unshift(storyObj);
+                saveHistory();
+                renderStory(storyObj);
+                showToast('História criada com sucesso!');
+            } catch (err) {
+                document.getElementById('storyLoadingState').classList.add('hidden');
+                if (state.currentStory) {
+                    document.getElementById('storyResult').classList.remove('hidden');
+                } else {
+                    document.getElementById('storyEmptyState').classList.remove('hidden');
+                }
+                showStoryError('Erro ao gerar história', err.message || 'Falha desconhecida ao comunicar com a API.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function continueStory(actionText) {
+            if (!state.currentStory || state.busy) return;
+            state.busy = true;
+            hideStoryError();
+
+            const elencoDesc = state.members.map(m => `- ${m.name} (${m.role || 'Integrante'}): ${m.trait}`).join('\n');
+            const prompt = `Continue a história abaixo em português do Brasil.\nTítulo: ${state.currentStory.title}\nTema: ${THEME_LABELS[state.theme]}\nElenco:\n${elencoDesc}\nTrecho recente:\n${state.currentStory.fullText.slice(-1600)}\nAção escolhida: "${actionText}"\nRetorne JSON com: "story" (200 a 320 palavras) e "choices" (3 novas opções curtas).`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    story: { type: "STRING" },
+                    choices: { type: "ARRAY", items: { type: "STRING" } }
+                },
+                required: ["story", "choices"]
+            };
+
+            document.getElementById('storyResult').classList.add('hidden');
+            document.getElementById('storyLoadingState').classList.remove('hidden');
+            document.getElementById('storyLoadingText').textContent = 'Continuando a aventura...';
+
+            try {
+                const res = await callAI({
+                    prompt,
+                    systemInstruction: "Você é um roteirista brasileiro continuando uma história interativa.",
+                    responseSchema: schema
+                });
+
+                clearScenes();
+                state.currentStory.fullText += '\n\n' + String(res.story || '').trim();
+                state.currentStory.choices = Array.isArray(res.choices) ? res.choices.slice(0, 3) : [];
+                const idx = state.history.findIndex(h => h.id === state.currentStory.id);
+                if (idx >= 0) {
+                    state.history[idx] = { ...state.currentStory };
+                    saveHistory();
+                }
+                renderStory(state.currentStory);
+            } catch (err) {
+                document.getElementById('storyLoadingState').classList.add('hidden');
+                document.getElementById('storyResult').classList.remove('hidden');
+                showStoryError('Erro ao continuar história', err.message || 'Falha ao comunicar com a API.');
+            } finally { state.busy = false; }
+        }
+
+        // ===========================
+        // ABA 3: ESTÚDIO DE VÍDEO & DUBLAGEM
+        // ===========================
+        function showStudioError(title, detail) {
+            document.getElementById('studioErrorTitle').textContent = title;
+            document.getElementById('studioErrorDetail').textContent = detail;
+            document.getElementById('studioErrorBanner').classList.remove('hidden');
+            safeIcons();
+        }
+
+        function hideStudioError() {
+            document.getElementById('studioErrorBanner').classList.add('hidden');
+        }
+
+        function renderStudioCastSummary() {
+            const container = document.getElementById('studioCastSummary');
+            if (!container) return;
+            container.innerHTML = state.members.map(m => `
+                <div class="p-3 rounded-xl bg-white/5 border border-white/10 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full overflow-hidden bg-white/10 flex items-center justify-center shrink-0 border font-theme font-bold text-sm"
+                         style="border-color: var(--border-color);">
+                        ${m.photoUrl ? `<img src="${m.photoUrl}" class="w-full h-full object-cover">` : escapeHtml(getInitials(m.name))}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-sm font-bold truncate">${escapeHtml(m.name || 'Sem nome')}</div>
+                        <div class="text-[11px] font-semibold ${m.audioUrl ? 'text-emerald-400' : 'text-amber-300/80'}">
+                            ${m.audioUrl ? 'Voz gravada ✓' : 'Sem voz gravada'}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function normalizeScenesArray(parsed) {
+            const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.scenes) ? parsed.scenes : []);
+            if (!rawList.length) throw new Error('A IA não retornou nenhuma cena válida.');
+
+            return rawList.map((s, idx) => ({
+                numero: Number(s.numero || s.sceneNumber || idx + 1),
+                titulo: String(s.titulo || s.title || `Cena ${idx + 1}`),
+                narracao: String(s.narracao || s.narration || ''),
+                dialogo: String(s.dialogo || s.dialogue || ''),
+                personagem: String(s.personagem || s.speaker || 'Narrador'),
+                promptVisual: String(s.promptVisual || s.visualPrompt || '')
+            }));
+        }
+
+        function generateLocalExampleStoryboard() {
+            hideStudioError();
+            stopPreview();
+            const art = getArtStyle(state.artStyleId);
+            const m1 = state.members[0]?.name || 'Você';
+            const m2 = state.members[1]?.name || 'Amigo';
+            const storyTitle = state.currentStory?.title || 'A Missão da Galera';
+
+            state.scenes = [
+                {
+                    numero: 1,
+                    titulo: 'A Descoberta',
+                    narracao: `Em "${storyTitle}", o clima muda em segundos quando o grupo encontra algo impossível.`,
+                    dialogo: 'Eu tenho quase certeza de que isso não deveria estar brilhando desse jeito...',
+                    personagem: m1,
+                    promptVisual: `${art.promptTag}. Wide establishing shot of two friends discovering a glowing mysterious portal in the middle of the scene, atmospheric depth.`
+                },
+                {
+                    numero: 2,
+                    titulo: 'O Plano Improvisado',
+                    narracao: 'Sem tempo para hesitar, a equipe decide confiar na coragem (e na sorte).',
+                    dialogo: 'Calma! Se der errado, a gente corre e finge que foi tudo parte do plano.',
+                    personagem: m2,
+                    promptVisual: `${art.promptTag}. Medium close-up of a confident laughing friend pointing forward while sparks float around them.`
+                },
+                {
+                    numero: 3,
+                    titulo: 'A Travessia',
+                    narracao: 'A luz toma conta da tela e transporta todos para um mundo completamente novo.',
+                    dialogo: 'Segura firme! Lá vamos nós!',
+                    personagem: m1,
+                    promptVisual: `${art.promptTag}. Dynamic tracking camera shot as the friends leap into a swirling vortex of energy, dramatic lens flare.`
+                },
+                {
+                    numero: 4,
+                    titulo: 'O Novo Horizonte',
+                    narracao: 'Do outro lado, a verdadeira aventura acaba de começar.',
+                    dialogo: 'Ok... agora oficialmente estamos bem longe de casa.',
+                    personagem: 'Narrador',
+                    promptVisual: `${art.promptTag}. Epic panoramic reveal of a breathtaking landscape under a dramatic sky, silhouettes of the heroes in the foreground.`
+                }
+            ];
+
+            document.getElementById('studioLoading').classList.add('hidden');
+            document.getElementById('studioEmpty').classList.add('hidden');
+            renderScenes();
+            showToast('Storyboard local de exemplo carregado!');
+        }
+
+        async function generateStoryboard() {
+            hideStudioError();
+            stopPreview();
+
+            if (!state.currentStory) {
+                showToast('Crie uma história na Aba 2 primeiro ou use o Storyboard Local de Exemplo.');
+                return;
+            }
+
+            const art = getArtStyle(state.artStyleId);
+            const names = state.members.map(m => m.name.trim()).filter(Boolean).join(', ');
+            const prompt = `Transforme a história abaixo em um array JSON de 5 cenas para vídeo com dublagem.
+Título: "${state.currentStory.title}"
+Tema: ${THEME_LABELS[state.theme]}
+Estilo de Arte obrigatório para os prompts visuais: ${art.name} (${art.promptTag})
+Personagens disponíveis: ${names}, Narrador.
+História:
+${state.currentStory.fullText}
+
+As imagens anexas são, em ordem: ${state.members.filter(m => m.photoUrl).map(m => m.name).join(", ") || "nenhuma"}. Nos promptVisual, descreva cabelo e roupa de cada um conforme a foto.
+Retorne um objeto JSON com a chave "scenes" contendo um array de objetos com exatamente estas propriedades:
+- "numero": número inteiro (1, 2, 3...)
+- "titulo": título curto da cena
+- "narracao": frase curta de narração (contexto visual)
+- "dialogo": fala marcante do personagem em português
+- "personagem": nome exato do personagem (do elenco ou "Narrador")
+- "promptVisual": prompt detalhado em inglês começando pelo estilo "${art.promptTag}" descrevendo a câmera, ação e iluminação da cena.`;
+
+            const schema = {
+                type: "OBJECT",
+                properties: {
+                    scenes: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                numero: { type: "INTEGER" },
+                                titulo: { type: "STRING" },
+                                narracao: { type: "STRING" },
+                                dialogo: { type: "STRING" },
+                                personagem: { type: "STRING" },
+                                promptVisual: { type: "STRING" }
+                            },
+                            required: ["numero", "titulo", "narracao", "dialogo", "personagem", "promptVisual"]
+                        }
+                    }
+                },
+                required: ["scenes"]
+            };
+
+            const btn = document.getElementById('generateStoryboardBtn');
+            btn.disabled = true;
+            document.getElementById('studioEmpty').classList.add('hidden');
+            document.getElementById('playerWrapper').classList.add('hidden');
+            document.getElementById('scenesList').innerHTML = '';
+            document.getElementById('studioLoading').classList.remove('hidden');
+
+            try {
+                const rawParsed = await callAI({
+                    prompt,
+                    systemInstruction: "Você é um diretor de cinema e especialista em storyboard. Retorne somente JSON válido.",
+                    responseSchema: schema,
+                    images: state.members.filter(m => m.photoUrl).map(m => dataBlob(m.photoUrl))
+                });
+
+                state.scenes = normalizeScenesArray(rawParsed);
+                document.getElementById('studioLoading').classList.add('hidden');
+                renderScenes();
+                showToast('Storyboard gerado com sucesso!');
+            } catch (err) {
+                document.getElementById('studioLoading').classList.add('hidden');
+                document.getElementById('studioEmpty').classList.remove('hidden');
+                showStudioError('Erro ao gerar storyboard com a IA', err.message || 'Não foi possível interpretar a resposta JSON.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function findMemberByName(speakerName) {
+            const clean = String(speakerName || '').trim().toLowerCase();
+            return state.members.find(m => m.name.trim().toLowerCase() === clean) || null;
+        }
+
+        function renderScenes() {
+            const list = document.getElementById('scenesList');
+            const wrapper = document.getElementById('playerWrapper');
+            if (!state.scenes.length) {
+                wrapper.classList.add('hidden');
+                list.innerHTML = '';
+                return;
+            }
+
+            wrapper.classList.remove('hidden');
+            document.getElementById('studioEmpty').classList.add('hidden');
+
+            list.innerHTML = state.scenes.map((scene, idx) => {
+                const member = findMemberByName(scene.personagem);
+                return `
+                    <div class="theme-card p-5 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold uppercase"
+                                  style="background: var(--glow-1); color: var(--accent-1); border: 1px solid var(--border-color);">
+                                Cena ${scene.numero} • ${escapeHtml(scene.titulo)}
+                            </span>
+                            <button type="button" data-jump-scene="${idx}" class="btn-secondary px-2.5 py-1 text-xs font-semibold flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="play" class="w-3 h-3"></i>
+                                Prévia
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-full overflow-hidden bg-white/10 border border-white/15 flex items-center justify-center shrink-0 text-xs font-bold">
+                                ${member?.photoUrl ? `<img src="${member.photoUrl}" class="w-full h-full object-cover">` : escapeHtml(getInitials(scene.personagem))}
+                            </div>
+                            <div>
+                                <div class="text-sm font-bold">${escapeHtml(scene.personagem)}</div>
+                                <div class="text-[11px] ${member?.audioUrl ? 'text-emerald-400' : 'opacity-65'}">
+                                    ${member ? (member.audioUrl ? 'Voz gravada disponível ✓' : 'Sem voz gravada') : 'Narrador'}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5 text-sm p-3 rounded-xl bg-white/5 border border-white/10">
+                            ${scene.narracao ? `<p class="text-xs text-slate-300">${escapeHtml(scene.narracao)}</p>` : ''}
+                            ${scene.dialogo ? `<p class="font-semibold italic text-white">"${escapeHtml(scene.dialogo)}"</p>` : ''}
+                        </div>
+
+                        <button type="button" data-dub="${idx}" class="btn-secondary px-3 py-2 text-xs font-bold cursor-pointer">${state.dubbing === idx ? '■ Parar gravação' : scene.audio ? 'Regravar dublagem ✓' : 'Dublar esta cena'}</button>
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">Prompt Visual</span>
+                                <button type="button" data-copy-prompt-idx="${idx}" class="text-[11px] font-bold hover:underline cursor-pointer" style="color: var(--accent-1);">
+                                    Copiar Prompt
+                                </button>
+                            </div>
+                            <p class="text-xs leading-relaxed opacity-80">${escapeHtml(scene.promptVisual)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            list.querySelectorAll('[data-dub]').forEach(b => b.addEventListener('click', () => dub(Number(b.dataset.dub))));
+            list.querySelectorAll('[data-jump-scene]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    stopPreview();
+                    showScene(Number(btn.dataset.jumpScene));
+                });
+            });
+
+            list.querySelectorAll('[data-copy-prompt-idx]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const scene = state.scenes[Number(btn.dataset.copyPromptIdx)];
+                    if (scene) copyTextSafe(scene.promptVisual, 'Prompt visual copiado!');
+                });
+            });
+
+            showScene(0);
+            safeIcons();
+        }
+
+        function showScene(index) {
+            if (!state.scenes.length) return;
+            const safeIdx = Math.max(0, Math.min(index, state.scenes.length - 1));
+            state.currentSceneIndex = safeIdx;
+            const scene = state.scenes[safeIdx];
+            const member = findMemberByName(scene.personagem);
+            const art = getArtStyle(state.artStyleId);
+
+            document.getElementById('playerSceneTag').textContent = `Cena ${scene.numero} de ${state.scenes.length}`;
+            document.getElementById('playerArtBadge').textContent = art.name;
+            document.getElementById('playerSpeaker').textContent = scene.personagem;
+            document.getElementById('playerSceneTitle').textContent = scene.titulo;
+            document.getElementById('playerNarration').textContent = scene.narracao;
+            document.getElementById('playerDialogue').textContent = scene.dialogo ? `"${scene.dialogo}"` : '';
+            document.getElementById('playerVisualPrompt').textContent = scene.promptVisual;
+            document.getElementById('playerProgress').style.width = `${((safeIdx + 1) / state.scenes.length) * 100}%`;
+
+            const voiceBadge = document.getElementById('playerVoiceStatus');
+            if (member?.audioUrl) {
+                voiceBadge.textContent = 'Voz gravada ✓';
+                voiceBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+            } else if (member) {
+                voiceBadge.textContent = 'Sem voz gravada';
+                voiceBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-400/30';
+            } else {
+                voiceBadge.textContent = 'Narração';
+                voiceBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 border border-white/15';
+            }
+
+            const avatar = document.getElementById('playerAvatarBox');
+            avatar.innerHTML = member?.photoUrl
+                ? `<img src="${member.photoUrl}" alt="${escapeHtml(scene.personagem)}" class="w-full h-full object-cover">`
+                : escapeHtml(getInitials(scene.personagem));
+        }
+
+        function updatePlayPauseButton() {
+            const label = document.getElementById('playPauseLabel');
+            const icon = document.getElementById('playPauseIcon');
+            if (!label || !icon) return;
+            label.textContent = state.isPlaying ? 'Pause' : 'Play';
+            icon.setAttribute('data-lucide', state.isPlaying ? 'pause' : 'play');
+            safeIcons();
+        }
+
+        function stopPreview() {
+            state.isPlaying = false;
+            clearTimeout(state.previewTimer);
+            if (state.audio) { state.audio.onended = null; state.audio.pause(); }
+            try {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            } catch (_) {}
+            updatePlayPauseButton();
+        }
+
+        function playFromScene(index) {
+            if (!state.scenes.length) return;
+            if (index >= state.scenes.length) {
+                stopPreview();
+                showToast('Prévia concluída!');
+                return;
+            }
+
+            state.isPlaying = true;
+            updatePlayPauseButton();
+            showScene(index);
+
+            const scene = state.scenes[index];
+            const useNarration = document.getElementById('narrationToggle').checked;
+            const spokenText = [scene.narracao, scene.dialogo ? `${scene.personagem} diz: ${scene.dialogo}` : ''].filter(Boolean).join('. ');
+
+            let spoke = false;
+            if (useNarration && (scene.audio || scene.narr)) {
+                state.audio = new Audio(scene.audio || scene.narr);
+                state.audio.onended = () => { if (state.isPlaying) playFromScene(index + 1); };
+                state.audio.play().catch(stopPreview);
+                return;
+            }
+            if (useNarration && spokenText && 'speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance(spokenText);
+                    utter.lang = 'pt-BR';
+                    utter.rate = 1.02;
+                    utter.onend = () => {
+                        if (state.isPlaying) {
+                            state.previewTimer = setTimeout(() => playFromScene(index + 1), 450);
+                        }
+                    };
+                    utter.onerror = () => {
+                        if (state.isPlaying) {
+                            state.previewTimer = setTimeout(() => playFromScene(index + 1), 5000);
+                        }
+                    };
+                    window.speechSynthesis.speak(utter);
+                    spoke = true;
+                } catch (_) {
+                    spoke = false;
+                }
+            }
+
+            if (!spoke) {
+                state.previewTimer = setTimeout(() => {
+                    if (state.isPlaying) playFromScene(index + 1);
+                }, 5000);
+            }
+        }
+
+        // ===========================
+        // INICIALIZAÇÃO E EVENTOS
+        // ===========================
+        function bindEvents() {
+            // Temas
+            document.querySelectorAll('[data-theme-btn]').forEach(btn => {
+                btn.addEventListener('click', () => setTheme(btn.dataset.themeBtn));
+            });
+
+            // Abas
+            document.querySelectorAll('[data-tab]').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Elenco
+            document.getElementById('addMemberBtn').addEventListener('click', () => {
+                state.members.push({
+                    id: Date.now(),
+                    name: '',
+                    role: '',
+                    trait: '',
+                    photoUrl: null,
+                    audioUrl: null,
+                    isRecording: false
+                });
+                saveCast();
+                renderCast();
+            });
+            document.getElementById('goToStoryFromCastBtn').addEventListener('click', () => switchTab('story'));
+
+            // História
+            document.getElementById('modeAdventureBtn').addEventListener('click', () => setStoryMode('adventure'));
+            document.getElementById('modeWhatIfBtn').addEventListener('click', () => setStoryMode('whatif'));
+            document.getElementById('generateStoryBtn').addEventListener('click', generateStory);
+            document.getElementById('retryStoryBtn').addEventListener('click', generateStory);
+            document.getElementById('dismissStoryErrorBtn').addEventListener('click', hideStoryError);
+
+            document.getElementById('customContinueBtn').addEventListener('click', () => {
+                const input = document.getElementById('customContinueInput');
+                const val = input.value.trim();
+                if (!val) {
+                    showToast('Escreva o que a galera faz agora.');
+                    return;
+                }
+                input.value = '';
+                continueStory(val);
+            });
+
+            document.getElementById('copyStoryBtn').addEventListener('click', () => {
+                if (state.currentStory) {
+                    copyTextSafe(`${state.currentStory.title}\n\n${state.currentStory.fullText}`, 'História copiada!');
+                }
+            });
+
+            document.getElementById('transformToVideoBtn').addEventListener('click', () => {
+                switchTab('studio');
+                if (state.currentStory && !state.scenes.length) {
+                    generateStoryboard();
+                }
+            });
+
+            // Histórico
+            document.getElementById('openHistoryBtn').addEventListener('click', () => document.getElementById('historyModal').classList.remove('hidden'));
+            document.getElementById('closeHistoryBtn').addEventListener('click', () => document.getElementById('historyModal').classList.add('hidden'));
+            document.getElementById('historyBackdrop').addEventListener('click', () => document.getElementById('historyModal').classList.add('hidden'));
+            document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+                state.history = [];
+                saveHistory();
+                showToast('Histórico limpo!');
+            });
+
+            // Estúdio
+            document.getElementById('generateStoryboardBtn').addEventListener('click', generateStoryboard);
+            document.getElementById('retryStoryboardBtn').addEventListener('click', generateStoryboard);
+            document.getElementById('generateLocalStoryboardBtn').addEventListener('click', generateLocalExampleStoryboard);
+            document.getElementById('fallbackLocalStoryboardBtn').addEventListener('click', generateLocalExampleStoryboard);
+            document.getElementById('dismissStudioErrorBtn').addEventListener('click', hideStudioError);
+
+            document.getElementById('copyActivePromptBtn').addEventListener('click', () => {
+                const scene = state.scenes[state.currentSceneIndex];
+                if (scene) copyTextSafe(scene.promptVisual, 'Prompt visual copiado!');
+            });
+
+            document.getElementById('playPausePreviewBtn').addEventListener('click', () => {
+                if (state.isPlaying) {
+                    stopPreview();
+                } else {
+                    const startIdx = state.currentSceneIndex >= state.scenes.length - 1 ? 0 : state.currentSceneIndex;
+                    playFromScene(startIdx);
+                }
+            });
+            document.getElementById('prevSceneBtn').addEventListener('click', () => {
+                stopPreview();
+                showScene(state.currentSceneIndex - 1);
+            });
+            document.getElementById('nextSceneBtn').addEventListener('click', () => {
+                stopPreview();
+                showScene(state.currentSceneIndex + 1);
+            });
+        }
+
+        function dataBlob(u) {
+            const [head, b64] = u.split(',');
+            return new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: head.slice(5).split(';')[0] });
+        }
+        function clearScenes() {
+            stopPreview(); state.scenes = []; state.currentSceneIndex = 0; renderScenes();
+            document.getElementById('studioEmpty').classList.remove('hidden');
+        }
+        async function dub(i) {
+            const key = 'dub';
+            if (state.dubbing != null) return stopVoiceRecording(state.dubber.id);
+            const scene = state.scenes[i];
+            state.dubber = { id: key, done: url => { scene.audio = url; state.dubbing = null; state.members = state.members.filter(m => m.id !== key); saveCast(); renderScenes(); renderCast(); } };
+            state.members.push(state.dubber);
+            const save = saveCast, draw = renderCast;
+            saveCast = () => {}; renderCast = () => {};
+            await startVoiceRecording(key);
+            saveCast = save; renderCast = draw;
+            if (activeRecorders[key]) {
+                state.dubbing = i; const rec = activeRecorders[key], stop = rec.onstop;
+                rec.onstop = () => { saveCast = () => {}; renderCast = () => {}; stop(); saveCast = save; renderCast = draw; };
+            } else state.members = state.members.filter(m => m.id !== key);
+            renderScenes();
+        }
+        async function exportVideo() {
+            if (!state.scenes.length) return showToast('Gere o storyboard primeiro.');
+            if (state.dubbing != null) return showToast('Pare a gravação primeiro.');
+            const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720;
+            if (!cv.captureStream || !window.MediaRecorder) return showToast('Este navegador não grava vídeo.');
+            const btn = document.getElementById('exportBtn'); btn.disabled = true; btn.textContent = 'Gravando...';
+            stopPreview();
+            try {
+                const g = cv.getContext('2d'), ac = new AudioContext(), out = ac.createMediaStreamDestination();
+                await ac.resume();
+                const silence = ac.createConstantSource(); silence.offset.value = 0; silence.connect(out); silence.start();
+                const stream = new MediaStream([...cv.captureStream(30).getTracks(), ...out.stream.getTracks()]);
+                const rec = new MediaRecorder(stream), parts = [];
+                rec.ondataavailable = e => parts.push(e.data);
+                const load = src => new Promise(ok => { if (!src) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
+                const shots = [
+                    ...state.members.map(m => ({ name: m.name, text: m.role, photo: m.photoUrl, audio: m.audioUrl })),
+                    ...state.scenes.map(c => ({ name: c.personagem, text: c.dialogo || c.narracao, photo: findMemberByName(c.personagem)?.photoUrl, audio: c.audio || c.narr }))
+                ];
+                rec.start();
+                for (const sh of shots) {
+                    const im = await load(sh.photo);
+                    let buf = null;
+                    if (sh.audio) try { buf = await ac.decodeAudioData(await dataBlob(sh.audio).arrayBuffer()); } catch (_) {}
+                    const dur = Math.max(3.5, buf ? buf.duration + .5 : sh.text.length / 15);
+                    if (buf) { const n = ac.createBufferSource(); n.buffer = buf; n.connect(out); n.start(); }
+                    const t0 = performance.now();
+                    await new Promise(done => { const frame = () => {
+                        const t = (performance.now() - t0) / 1000;
+                        g.fillStyle = '#050814'; g.fillRect(0, 0, 1280, 720);
+                        if (im) { const k = Math.max(1280 / im.width, 720 / im.height) * (1 + .08 * t / dur); g.drawImage(im, 640 - im.width * k / 2, 360 - im.height * k / 2, im.width * k, im.height * k); }
+                        g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, 480, 1280, 240);
+                        g.textAlign = 'center'; g.fillStyle = '#00f0ff'; g.font = 'bold 36px sans-serif'; g.fillText(sh.name, 640, 530);
+                        g.fillStyle = '#fff'; g.font = '30px sans-serif';
+                        let line = '', y = 580;
+                        for (const w of sh.text.split(' ')) { if (g.measureText(line + w).width > 1150) { g.fillText(line, 640, y); line = ''; y += 38; } line += w + ' '; }
+                        g.fillText(line, 640, y);
+                        t < dur ? requestAnimationFrame(frame) : done();
+                    }; frame(); });
+                }
+                await new Promise(ok => { rec.onstop = ok; rec.stop(); });
+                ac.close();
+                const type = rec.mimeType.includes('mp4') ? 'mp4' : 'webm';
+                const blob = new Blob(parts, { type: 'video/' + type });
+                const v = document.getElementById('outVideo'); v.src = URL.createObjectURL(blob); v.classList.remove('hidden');
+                const dl = window.claude?.use ? await window.claude.use('downloads') : null;
+                const sv = document.getElementById('saveVideoBtn');
+                sv.classList.remove('hidden');
+                sv.onclick = () => !dl ? Object.assign(document.createElement('a'), { href: v.src, download: 'cineverse.' + type }).click() : dl.save({ filename: 'cineverse.' + type, data: blob }).catch(() => showToast('Download cancelado ou indisponível.'));
+            } catch (e) { showToast('Não foi possível criar o vídeo.'); }
+            btn.disabled = false; btn.textContent = 'Criar vídeo';
+        }
+        document.getElementById('exportBtn').addEventListener('click', exportVideo);
+
+        const VOICES = [
+            ['Curiosidades virais (“Nesta cidade…”)', 'Charon', 'narrador brasileiro de vídeo viral de curiosidades, intrigante, ritmo ágil, pausas de suspense'],
+            ['Documentário', 'Enceladus', 'documentário, voz calma e envolvente'],
+            ['Trailer de cinema', 'Fenrir', 'trailer de filme, épico e intenso'],
+            ['Contadora de histórias', 'Sulafat', 'contadora de histórias, calorosa e expressiva'],
+            ['Fofoca animada', 'Puck', 'contando uma fofoca, animado, rindo e surpreso'],
+            ['Terror', 'Algenib', 'história de terror, baixo, lento e tenso']
+        ];
+        const voiceSelect = document.getElementById('voiceSelect');
+        voiceSelect.innerHTML = VOICES.map((v, i) => `<option value="${i}">${v[0]}</option>`).join('');
+        async function speak(text) {
+            const [, voice, style] = VOICES[voiceSelect.value];
+            const r = await fetch('/api/tts', { method: 'POST', body: JSON.stringify({ text, voice, style: 'Português do Brasil, ' + style }) });
+            if (!r.ok) throw new Error(r.status === 429 ? 'Limite gratuito de voz atingido. Espere um pouco e clique de novo.' : `Voz indisponível (erro ${r.status}).`);
+            return (await r.json()).audio;
+        }
+        document.getElementById('testVoiceBtn').addEventListener('click', async () => {
+            try { stopPreview(); state.audio = new Audio(await speak('Nesta cidade, uma coisa muito estranha aconteceu. E ninguém estava preparado.')); await state.audio.play(); }
+            catch (e) { showToast(e.message); }
+        });
+        document.getElementById('narrateBtn').addEventListener('click', async e => {
+            if (!state.scenes.length) return showToast('Gere o storyboard primeiro.');
+            const btn = e.currentTarget, voice = voiceSelect.value; btn.disabled = true;
+            try {
+                for (const [i, c] of state.scenes.entries()) {
+                    if (c.narr && c.voice === voice) continue;
+                    btn.textContent = `Narrando cena ${i + 1}...`;
+                    c.narr = await speak([c.narracao, c.dialogo].filter(Boolean).join(' '));
+                    c.voice = voice;
+                }
+                showToast('Narração pronta. Agora clique em Criar vídeo.');
+            } catch (err) { showToast(err.message); }
+            btn.disabled = false; btn.textContent = 'Gerar narração das cenas';
+        });
+
+        // Boot seguro
+        (function init() {
+            const savedTheme = safeStorageGet(STORAGE_KEYS.theme, 'scifi');
+            const savedArt = safeStorageGet(STORAGE_KEYS.artStyle, 'live-action');
+            state.artStyleId = getArtStyle(savedArt).id;
+
+            loadCast();
+            loadHistory();
+            setTheme(savedTheme);
+            
+            renderCast();
+            renderArtStyleSelectors();
+            renderStoryCastSummary();
+            renderStudioCastSummary();
+            bindEvents();
+            safeIcons();
+        })();
+    </script>
+</body>
+</html>
