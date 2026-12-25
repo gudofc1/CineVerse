@@ -1846,6 +1846,8 @@ Retorne um objeto JSON com a chave "scenes" contendo um array de objetos com exa
                             ${scene.dialogo ? `<p class="font-semibold italic text-white">"${escapeHtml(scene.dialogo)}"</p>` : ''}
                         </div>
 
+                        <button type="button" data-flow="${idx}" class="btn-secondary px-3 py-2 text-xs font-bold cursor-pointer">Copiar prompt e abrir o Flow</button>
+                        <label class="btn-secondary inline-block px-3 py-2 text-xs font-bold cursor-pointer">${scene.clip ? 'Trocar clipe ✓' : 'Enviar clipe'}<input type="file" accept="video/*" class="hidden" data-clip="${idx}"></label>
                         <button type="button" data-dub="${idx}" class="btn-secondary px-3 py-2 text-xs font-bold cursor-pointer">${state.dubbing === idx ? '■ Parar gravação' : scene.audio ? 'Regravar dublagem ✓' : 'Dublar esta cena'}</button>
                         <div class="space-y-1">
                             <div class="flex items-center justify-between gap-2">
@@ -1860,6 +1862,8 @@ Retorne um objeto JSON com a chave "scenes" contendo um array de objetos com exa
                 `;
             }).join('');
 
+            list.querySelectorAll('[data-clip]').forEach(i => i.addEventListener('change', () => { const f = i.files[0]; if (f) { state.scenes[i.dataset.clip].clip = URL.createObjectURL(f); renderScenes(); } }));
+            list.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => { copyTextSafe(state.scenes[b.dataset.flow].promptVisual, 'Prompt copiado. Cole no Flow.'); window.open('https://labs.google/fx/tools/flow', '_blank', 'noopener'); }));
             list.querySelectorAll('[data-dub]').forEach(b => b.addEventListener('click', () => dub(Number(b.dataset.dub))));
             list.querySelectorAll('[data-jump-scene]').forEach(btn => {
                 btn.addEventListener('click', () => {
@@ -2128,20 +2132,26 @@ Retorne um objeto JSON com a chave "scenes" contendo um array de objetos com exa
                 const load = src => new Promise(ok => { if (!src) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
                 const shots = [
                     ...state.members.map(m => ({ name: m.name, text: m.role, photo: m.photoUrl, audio: m.audioUrl })),
-                    ...state.scenes.map(c => ({ name: c.personagem, text: c.dialogo || c.narracao, photo: findMemberByName(c.personagem)?.photoUrl, audio: c.audio || c.narr }))
+                    ...state.scenes.map(c => ({ name: c.personagem, text: c.dialogo || c.narracao, photo: findMemberByName(c.personagem)?.photoUrl, audio: c.audio || c.narr, clip: c.clip }))
                 ];
                 rec.start();
                 for (const sh of shots) {
-                    const im = await load(sh.photo);
+                    let im = await load(sh.photo), vid = null;
+                    if (sh.clip) {
+                        const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = sh.clip;
+                        if (await new Promise(ok => { v.onloadeddata = () => ok(true); v.onerror = () => ok(false); })) im = vid = v;
+                        else showToast('Um clipe não abriu; usei a foto no lugar.');
+                    }
                     let buf = null;
                     if (sh.audio) try { buf = await ac.decodeAudioData(await dataBlob(sh.audio).arrayBuffer()); } catch (_) {}
-                    const dur = Math.max(3.5, buf ? buf.duration + .5 : sh.text.length / 15);
+                    const dur = Math.max(3.5, vid ? vid.duration || 0 : 0, buf ? buf.duration + .5 : sh.text.length / 15);
+                    if (vid) await vid.play();
                     if (buf) { const n = ac.createBufferSource(); n.buffer = buf; n.connect(out); n.start(); }
                     const t0 = performance.now();
                     await new Promise(done => { const frame = () => {
                         const t = (performance.now() - t0) / 1000;
                         g.fillStyle = '#050814'; g.fillRect(0, 0, 1280, 720);
-                        if (im) { const k = Math.max(1280 / im.width, 720 / im.height) * (1 + .08 * t / dur); g.drawImage(im, 640 - im.width * k / 2, 360 - im.height * k / 2, im.width * k, im.height * k); }
+                        if (im) { const w = im.videoWidth || im.width, h = im.videoHeight || im.height, k = Math.max(1280 / w, 720 / h) * (vid ? 1 : 1 + .08 * t / dur); g.drawImage(im, 640 - w * k / 2, 360 - h * k / 2, w * k, h * k); }
                         g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(0, 480, 1280, 240);
                         g.textAlign = 'center'; g.fillStyle = '#00f0ff'; g.font = 'bold 36px sans-serif'; g.fillText(sh.name, 640, 530);
                         g.fillStyle = '#fff'; g.font = '30px sans-serif';
@@ -2199,6 +2209,16 @@ Retorne um objeto JSON com a chave "scenes" contendo um array de objetos com exa
             } catch (err) { showToast(err.message); }
             btn.disabled = false; btn.textContent = 'Gerar narração das cenas';
         });
+
+        const rawFetch = window.fetch.bind(window);
+        window.fetch = async (url, opts = {}) => {
+            if (!String(url).startsWith('/api/')) return rawFetch(url, opts);
+            const code = (safeStorageGet('codigo') || prompt('Digite seu código de acesso') || '').replace(/[^\w-]/g, '');
+            const r = await rawFetch(url, { ...opts, headers: { 'x-codigo': code } });
+            safeStorageSet('codigo', r.status === 401 ? '' : code);
+            if (r.status === 401) throw new Error('Código de acesso inválido. Tente de novo.');
+            return r;
+        };
 
         // Boot seguro
         (function init() {
